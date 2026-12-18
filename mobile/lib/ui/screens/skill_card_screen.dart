@@ -87,7 +87,11 @@ class _EvidenceHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final share = card.vacancyCount / card.totalVacancies;
+    // Guarded: the backend can report zero vacancies before counts are populated,
+    // and a dedup slip can put vacancyCount above totalVacancies.
+    final share = card.totalVacancies > 0
+        ? (card.vacancyCount / card.totalVacancies).clamp(0.0, 1.0)
+        : 0.0;
     return SurfaceCard(
       padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

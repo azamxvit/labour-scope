@@ -43,6 +43,7 @@ flutter drive --driver=test_driver/integration_test.dart \
 | Поле | Тип | Обяз. |
 | --- | --- | --- |
 | `specialty_code` | string, например `07140100` | да |
+| `organization` | string, 2–120 символов | да |
 | `skill_text` | string, 3–200 символов | да |
 | `comment` | string, 10–1000 символов | да |
 | `photo` | file (jpeg/png) | нет |
@@ -50,9 +51,16 @@ flutter drive --driver=test_driver/integration_test.dart \
 Ответ `201`:
 
 ```json
-{ "id": 1, "specialty_code": "07140100", "skill_text": "…", "comment": "…",
-  "photo_url": "/media/reviews/1.jpg", "created_at": "2026-12-17T10:00:00" }
+{ "id": 1, "specialty_code": "07140100", "organization": "ТЭЦ-3", "skill_text": "…",
+  "comment": "…", "photo_url": "/media/reviews/1.jpg", "created_at": "2026-12-17T10:00:00" }
 ```
+
+`organization` — место работы наставника. Обязательное: карточка навыка считает **разных
+работодателей**, и отзыв без него не может попасть в `employer_count`, а бэкенду нечего
+положить в `sources[].employer` для строки типа `mentor_review`.
+
+`region` в отзыве не передаётся — пилот идёт по одной области (Павлодарская), бэкенд
+проставляет её сам. Если областей станет несколько, поле придётся добавить.
 
 Справочники для формы: `GET /api/specialties` → `[{ "code", "title" }]`, `GET /api/skills?specialty_code=…` → `[{ "id", "name" }]` (подсказки формулировок).
 

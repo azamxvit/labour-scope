@@ -22,6 +22,7 @@ class MentorReviewScreen extends StatefulWidget {
 
 class _MentorReviewScreenState extends State<MentorReviewScreen> {
   final _form = GlobalKey<FormState>();
+  final _organization = TextEditingController();
   final _skill = TextEditingController();
   final _comment = TextEditingController();
   final _picker = ImagePicker();
@@ -44,6 +45,7 @@ class _MentorReviewScreenState extends State<MentorReviewScreen> {
 
   @override
   void dispose() {
+    _organization.dispose();
     _skill.dispose();
     _comment.dispose();
     super.dispose();
@@ -127,6 +129,7 @@ class _MentorReviewScreenState extends State<MentorReviewScreen> {
     try {
       final review = await AppScope.read(context).reviews.submit(MentorReviewDraft(
             specialtyCode: _specialty!.code,
+            organization: _organization.text.trim(),
             skillText: _skill.text.trim(),
             comment: _comment.text.trim(),
             photoPath: _photoPath,
@@ -141,6 +144,7 @@ class _MentorReviewScreenState extends State<MentorReviewScreen> {
   }
 
   void _reset() {
+    // Organization is kept: the same mentor writes from the same workplace.
     _skill.clear();
     _comment.clear();
     setState(() {
@@ -186,6 +190,15 @@ class _MentorReviewScreenState extends State<MentorReviewScreen> {
                       Text('Специальность', style: AppText.label),
                       const SizedBox(height: AppSpace.s8),
                       _SpecialtyTile(specialty: _specialty, onTap: _specialties.length > 1 ? _pickSpecialty : null),
+                      const SizedBox(height: AppSpace.s20),
+                      AppTextField(
+                        label: 'Где вы работаете',
+                        controller: _organization,
+                        hint: 'Предприятие, где практикант проходил практику',
+                        textInputAction: TextInputAction.next,
+                        maxLength: 120,
+                        validator: (v) => (v?.trim().length ?? 0) < 2 ? 'Укажите предприятие' : null,
+                      ),
                       const SizedBox(height: AppSpace.s20),
                       AppTextField(
                         label: 'Навык или формулировка',
@@ -512,6 +525,8 @@ class _SentView extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpace.s16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(review.skillText, style: AppText.bodyStrong),
+                const SizedBox(height: AppSpace.s4),
+                Text(review.organization, style: AppText.secondary),
                 const SizedBox(height: AppSpace.s4),
                 Text('${specialty.code} · ${formatRuDate(review.createdAt)}', style: AppText.mono),
                 if (review.photoUrl != null) ...[
