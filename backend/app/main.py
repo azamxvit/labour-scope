@@ -3,11 +3,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.database import engine, Base, SessionLocal
 from app.models.db_models import User
-from app.routers import auth_router
+from app.routers import auth_router, mentor_reviews_router, skills_router
 from app.auth.jwt_handler import get_password_hash
 from app.seed import run as seed_demo_data
 
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 def create_default_admin():
     """Create admin user if it doesn't exist."""
+    if not settings.DEMO_ADMIN_PASSWORD:
+        return
+
     db = SessionLocal()
     try:
         existing = db.query(User).filter(User.username == "admin").first()
@@ -24,12 +28,12 @@ def create_default_admin():
             admin = User(
                 email="admin@skillscope.local",
                 username="admin",
-                hashed_password=get_password_hash("admin123"),
+                hashed_password=get_password_hash(settings.DEMO_ADMIN_PASSWORD),
                 full_name="Administrator",
             )
             db.add(admin)
             db.commit()
-            logger.info("Default admin user created (admin / admin123)")
+            logger.info("Demo admin user created")
         else:
             logger.info("Admin user already exists")
     except Exception as e:
@@ -72,6 +76,12 @@ app.add_middleware(
 )
 
 app.include_router(auth_router.router)
+app.include_router(skills_router.router)
+app.include_router(mentor_reviews_router.router)
+
+# Photos attached to mentor reviews. check_dir=False: the directory appears on the
+# first upload, and a missing one must not stop the API from booting.
+app.mount("/media", StaticFiles(directory="media", check_dir=False), name="media")
 
 
 @app.get("/api/health")
