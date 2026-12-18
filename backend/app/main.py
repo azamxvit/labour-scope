@@ -4,10 +4,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.database import engine, Base, SessionLocal
 from app.models.db_models import User
 from app.routers import auth_router
 from app.auth.jwt_handler import get_password_hash
+from app.seed import run as seed_demo_data
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -42,6 +44,12 @@ async def lifespan(app: FastAPI):
     logger.info("Creating database tables...")
     Base.metadata.create_all(bind=engine)
     create_default_admin()
+    if settings.SEED_DEMO_DATA:
+        # Never fatal: a broken fixture must not keep the API from starting.
+        try:
+            seed_demo_data()
+        except Exception as e:
+            logger.error(f"Demo data not seeded: {e}")
     yield
     logger.info("Shutting down")
 
