@@ -48,12 +48,17 @@ class Specialty {
 class MentorReviewDraft {
   const MentorReviewDraft({
     required this.specialtyCode,
+    required this.organization,
     required this.skillText,
     required this.comment,
     this.photoPath,
   });
 
   final String specialtyCode;
+
+  /// Where the mentor works. Required: the skill card counts distinct
+  /// employers, so a review without one cannot enter that count.
+  final String organization;
   final String skillText;
   final String comment;
   final String? photoPath;
@@ -63,6 +68,7 @@ class MentorReview {
   const MentorReview({
     required this.id,
     required this.specialtyCode,
+    required this.organization,
     required this.skillText,
     required this.comment,
     required this.createdAt,
@@ -71,6 +77,7 @@ class MentorReview {
 
   final int id;
   final String specialtyCode;
+  final String organization;
   final String skillText;
   final String comment;
   final String? photoUrl;
@@ -79,6 +86,7 @@ class MentorReview {
   factory MentorReview.fromJson(Map<String, dynamic> j) => MentorReview(
         id: j['id'] as int,
         specialtyCode: j['specialty_code'] as String,
+        organization: j['organization'] as String,
         skillText: j['skill_text'] as String,
         comment: j['comment'] as String,
         photoUrl: j['photo_url'] as String?,

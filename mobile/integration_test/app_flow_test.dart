@@ -86,8 +86,10 @@ void main() {
     await settle(t, 600);
     await binding.takeScreenshot('07_review_validation');
 
-    t.widget<TextField>(find.byType(TextField).at(0)).controller!.text = 'Диагностика промышленных контроллеров';
-    t.widget<TextField>(find.byType(TextField).at(1)).controller!.text = ('Практикант не смог прочитать диагностический буфер ПЛК на линии розлива');
+    // Fields in order: organization, skill, comment.
+    t.widget<TextField>(find.byType(TextField).at(0)).controller!.text = 'ТЭЦ-3';
+    t.widget<TextField>(find.byType(TextField).at(1)).controller!.text = 'Диагностика промышленных контроллеров';
+    t.widget<TextField>(find.byType(TextField).at(2)).controller!.text = ('Практикант не смог прочитать диагностический буфер ПЛК на линии розлива');
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(t, 'Отправить отзыв');
     await waitFor(t, find.text('Отзыв отправлен'));

@@ -31,6 +31,7 @@ class ApiMentorReviewRepository implements MentorReviewRepository {
   Future<MentorReview> submit(MentorReviewDraft draft) async {
     final form = FormData.fromMap({
       'specialty_code': draft.specialtyCode,
+      'organization': draft.organization,
       'skill_text': draft.skillText,
       'comment': draft.comment,
       if (draft.photoPath != null) 'photo': await MultipartFile.fromFile(draft.photoPath!),
@@ -57,6 +58,7 @@ class MockMentorReviewRepository implements MentorReviewRepository {
     return MentorReview(
       id: _nextId++,
       specialtyCode: draft.specialtyCode,
+      organization: draft.organization,
       skillText: draft.skillText,
       comment: draft.comment,
       photoUrl: draft.photoPath,
