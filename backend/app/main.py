@@ -17,6 +17,9 @@ logger = logging.getLogger(__name__)
 
 def create_default_admin():
     """Create admin user if it doesn't exist."""
+    if not settings.DEMO_ADMIN_PASSWORD:
+        return
+
     db = SessionLocal()
     try:
         existing = db.query(User).filter(User.username == "admin").first()
@@ -24,12 +27,12 @@ def create_default_admin():
             admin = User(
                 email="admin@skillscope.local",
                 username="admin",
-                hashed_password=get_password_hash("admin123"),
+                hashed_password=get_password_hash(settings.DEMO_ADMIN_PASSWORD),
                 full_name="Administrator",
             )
             db.add(admin)
             db.commit()
-            logger.info("Default admin user created (admin / admin123)")
+            logger.info("Demo admin user created")
         else:
             logger.info("Admin user already exists")
     except Exception as e:

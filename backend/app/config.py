@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "change-me-before-the-defense"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+    DEMO_ADMIN_PASSWORD: str = ""
     # On by default so `docker-compose up` always yields a demo-ready database.
     SEED_DEMO_DATA: bool = True
 
